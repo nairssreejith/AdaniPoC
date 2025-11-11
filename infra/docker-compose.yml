@@ -1,0 +1,48 @@
+# docker-compose placeholders for local development
+# Note: fill in images/build instructions and environment variables when implementing services.
+version: '3.8'
+
+services:
+  # SQL Server placeholder — adjust image, password, volumes as needed
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      SA_PASSWORD: "YourStrong!Passw0rd"
+      ACCEPT_EULA: "Y"
+    ports:
+      # Host:Container
+      - "1433:1433" # change host port if conflict
+    volumes:
+      - mssql-data:/var/opt/mssql
+
+  # Backend service (Node/Express)
+  backend:
+    # build: ./backend
+    image: adanipoc-backend:local # replace with build when ready
+    depends_on:
+      - mssql
+    environment:
+      - DB_HOST=mssql
+      - DB_USER=sa
+      - DB_PASSWORD=YourStrong!Passw0rd
+      - JWT_SECRET=change-me
+    ports:
+      - "4000:4000" # backend API port
+
+  # Frontend service (Vite)
+  frontend:
+    # build: ./frontend
+    image: adanipoc-frontend:local # replace with build when ready
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000" # frontend dev server
+    environment:
+      - VITE_API_BASE_URL=http://localhost:4000/api
+
+volumes:
+  mssql-data:
+
+# Usage notes:
+# - Replace image placeholders with build: ./path and provide Dockerfiles in backend/ and frontend/.
+# - Expose only necessary ports for production and consider using a reverse proxy.
